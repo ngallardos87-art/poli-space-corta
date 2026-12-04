@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poli Space</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <!-- Aquí se dibujan las pantallas del juego -->
+  <main id="app" aria-live="polite"></main>
+
+  <!-- Visor para ver las fichas e imágenes en grande -->
+  <dialog id="visor" aria-label="Imagen ampliada">
+    <button class="boton visor-cerrar" data-accion="cerrarVisor">Cerrar ✕</button>
+    <img id="visor-imagen" src="" alt="">
+  </dialog>
+
+  <!-- El orden importa: primero los datos, después las reglas y al final las pantallas -->
+  <script src="js/datos.js"></script>
+  <script src="js/puntuacion.js"></script>
+  <script src="js/guardado.js"></script>
+  <script src="js/juego.js"></script>
+  <script src="js/sonido.js"></script>
+  <script src="js/dibujos.js"></script>
+  <script src="js/bitacora.js"></script>
+  <script src="js/polinave.js"></script>
+  <script src="js/minijuegos/comun.js"></script>
+  <script src="js/minijuegos/sigma.js"></script>
+  <script src="js/minijuegos/aethel.js"></script>
+  <script src="js/minijuegos/cynibe.js"></script>
+  <script src="js/minijuegos/albuca.js"></script>
+  <script src="js/minijuegos/astralis.js"></script>
+  <script src="js/vitalia-reglas.js"></script>
+  <script src="js/vitalia.js"></script>
+  <script src="js/escenas.js"></script>
+  <script src="js/cierre.js"></script>
+</body>
+</html>
