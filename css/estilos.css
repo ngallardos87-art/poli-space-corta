@@ -1249,7 +1249,8 @@ dialog#visor::backdrop { background: rgba(10, 6, 25, 0.85); }
 .fila-centro { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 6px 0 14px; }
 
 /* Historia del planeta en viñetas */
-.comic { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 10px 0 16px; }
+.comic { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0 16px; }
+@media (max-width: 560px) { .comic { grid-template-columns: 1fr; } }
 .vineta {
   position: relative; overflow: hidden; min-height: 170px;
   background: var(--crema); color: var(--tinta);
