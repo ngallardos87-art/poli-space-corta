@@ -48,10 +48,9 @@ PANTALLAS.polinave = function () {
     const pl = PLANETAS[estado.ultimoCambio];
     mensaje = `<p class="aviso-cambio"><strong>✨ La Polinave cambió gracias a: ${pl.recompensa}.</strong> ${pl.cambio}</p>`;
   } else if (salvados === 0) {
-    mensaje = `<p>La Estrella Superiora les entregó la Polinave. Por ahora está <strong>casi vacía y a media luz</strong>:
-      cada planeta que salves dejará una huella en ella.</p>`;
+    mensaje = `<p>La Polinave está <strong>casi vacía y a media luz</strong>: cada planeta que salves la cambiará.</p>`;
   } else {
-    mensaje = `<p>Cada sala iluminada es la huella de un planeta salvado.</p>`;
+    mensaje = "";
   }
   let guia;
   if (todoListo) {
@@ -59,11 +58,12 @@ PANTALLAS.polinave = function () {
   } else if (vitaliaAbierto()) {
     guia = "¡Los cinco planetas están a salvo! Ya puedes viajar a Vitalia-7, el reto final.";
   } else {
-    guia = "Puedes visitar los cinco planetas en el orden que quieras. Vitalia-7 se abre cuando los cinco estén a salvo.";
+    guia = "Elige un planeta, en el orden que quieras. Vitalia-7 se abre cuando salves los cinco.";
   }
 
   return `
   <section class="pantalla">
+    <div class="mision-cabecera"><span></span>${botonSonido()}</div>
     <p class="antetitulo">Centro de operaciones de la tripulación</p>
     <h2 class="titulo">La Polinave</h2>
     <div class="tarjeta texto-historia">
@@ -74,10 +74,10 @@ PANTALLAS.polinave = function () {
           📓 ${estado.cierre && estado.cierre.terminado ? "Ver mi ficha de resultado" : "Cerrar la bitácora de viaje"} →</button>
       </div>` : ""}
     </div>
-    ${dibujoNave()}
-    ${bodegaRecompensas()}
-    <h3 class="subtitulo-seccion">Elige tu próximo destino</h3>
-    ${mapaPlanetas()}
+    ${estado.ultimoCambio
+      ? dibujoNave() + `<h3 class="subtitulo-seccion">🚀 ¿A dónde vamos ahora?</h3>` + mapaPlanetas()
+      : `<h3 class="subtitulo-seccion">🚀 ¿A dónde vamos?</h3>` + mapaPlanetas() +
+        `<h3 class="subtitulo-seccion">Así va la Polinave</h3>` + dibujoNave()}
     <div class="navegacion">
       <button class="boton secundario" data-accion="irResultado">← Mi personaje</button>
       <button class="boton secundario" data-accion="verImagen" data-valor="imagenes/escenas/polinave.png"
@@ -144,27 +144,6 @@ function dibujoSala(sala) {
     </div>`;
 }
 
-// ---------- Bodega: recompensas y palabras clave ganadas ----------
-function bodegaRecompensas() {
-  const casillas = PLANETAS_LIBRES.map(function (id) {
-    const pl = PLANETAS[id];
-    if (!estaSalvado(id)) {
-      return `<li class="objeto bloqueado"><span aria-hidden="true">🔒</span> <span>${pl.nombre}: por descubrir</span></li>`;
-    }
-    return `
-      <li class="objeto" style="--c:${pl.color}">
-        <strong>${pl.recompensa}</strong>
-        <span>Palabra clave: <b class="palabra-mini">${pl.palabra}</b></span>
-      </li>`;
-  }).join("");
-  return `
-    <div class="tarjeta bodega">
-      <h3>Bodega de recompensas</h3>
-      <p class="nota">Guarda bien las palabras clave: las necesitarás en el reto final.</p>
-      <ul class="objetos">${casillas}</ul>
-    </div>`;
-}
-
 // ---------- Mapa de planetas ----------
 function mapaPlanetas() {
   const origen = planetaDeOrigen();
@@ -174,7 +153,7 @@ function mapaPlanetas() {
     const salvado = estaSalvado(id);
     const bloqueado = !puedeVisitar(id);
     let estadoTexto;
-    if (salvado) estadoTexto = "✓ Salvado";
+    if (salvado) estadoTexto = pl.palabra ? `✓ Salvado · 🔑 <b class="palabra-mini">${pl.palabra}</b>` : "✓ Salvado";
     else if (bloqueado) {
       const faltan = PLANETAS_LIBRES.length - cuantosLibresSalvados();
       estadoTexto = `🔒 Bloqueado: falta${faltan === 1 ? "" : "n"} ${faltan} planeta${faltan === 1 ? "" : "s"} por salvar`;
@@ -201,6 +180,8 @@ ACCIONES.visitarPlaneta = function (boton) {
   if (!puedeVisitar(id)) return;
   estado.planetaActual = id;
   estado.ultimoCambio = null; // al salir de la nave, el aviso del último cambio ya se vio
+  vinetasVistas = 1;
+  sonar("avanzar");
   ir("planeta");
 };
 
@@ -209,39 +190,75 @@ ACCIONES.volverPolinave = function () { ir("polinave"); };
 // ---------------------------------------------------------------------
 // Llegada a un planeta: historia y misión
 // ---------------------------------------------------------------------
+// La historia se cuenta en viñetas que aparecen una por una (VINETAS en datos.js).
+let vinetasVistas = 1;
+
+function quienHabla(idPlaneta) {
+  const v = VINETAS[idPlaneta];
+  if (v.quien === "zanarah") return { nombre: "Zánarah", avatar: VITALIA.zanarah.avatar, yo: false };
+  const p = PERSONAJES[v.quien];
+  return { nombre: p.nombre, avatar: p.avatar, yo: AREAS[estado.resultado.principal].personaje === v.quien };
+}
+
 PANTALLAS.planeta = function () {
   const id = estado.planetaActual;
   const pl = PLANETAS[id];
+  const v = VINETAS[id];
   const salvado = estaSalvado(id);
   const esOrigen = id === planetaDeOrigen();
   const esFinal = id === PLANETA_FINAL;
+  const total = v.globos.length + 1; // las viñetas de la historia y la del personaje
+  if (salvado) vinetasVistas = total;
+  const h = quienHabla(id);
+
+  const vinetas = v.globos.map(function (g, i) {
+    if (i >= vinetasVistas) return "";
+    return `
+      <div class="vineta${i === vinetasVistas - 1 ? " nueva" : ""}">
+        ${i === 0 ? `<img class="vineta-fondo" src="${pl.mini}" alt="">` : ""}
+        <span class="vineta-icono" aria-hidden="true">${g[0]}</span>
+        <p>${g[1]}</p>
+      </div>`;
+  }).join("");
+  const vinetaPersonaje = vinetasVistas >= total ? `
+      <div class="vineta vineta-personaje${vinetasVistas === total ? " nueva" : ""}">
+        <img class="vineta-avatar" src="${h.avatar}" alt="${h.nombre}">
+        <p class="burbuja"><strong>${h.yo ? "Tú (" + h.nombre + ")" : h.nombre}:</strong> «${v.dice}»</p>
+      </div>` : "";
+  const completa = vinetasVistas >= total;
+
   return `
-  <section class="pantalla" style="--area:${pl.color}">
+  <section class="pantalla planeta-comic" style="--area:${pl.color}">
     <p class="antetitulo">${esFinal ? "Reto final" : "Destino"}</p>
     <h2 class="titulo">${pl.nombre}</h2>
-    <span class="chip chip-centro">${pl.ods}</span>
-    ${esOrigen ? `<p class="aviso-origen">⭐ ${pl.nombre} es el planeta de origen de ${personajeJugador().nombre}. Aquí empieza un momento clave de su historia.</p>` : ""}
-    <div class="planeta-cabecera">
-      <div class="planeta-imagen">
-        <img class="ilustracion" src="${pl.mini}" alt="Paisaje de ${pl.nombre}">
-        <button class="boton secundario" data-accion="verImagen" data-valor="${pl.imagen}"
-                data-alt="Ficha del planeta ${pl.nombre}">🔍 Ver la ficha del planeta</button>
-      </div>
-      <div class="tarjeta texto-historia">
-        <h3>Lo que pasó en ${pl.nombre}</h3>
-        <p>${pl.historia}</p>
-      </div>
+    <div class="fila-centro">
+      <span class="chip">${pl.ods}</span>
+      <button class="boton-mini" data-accion="verImagen" data-valor="${pl.imagen}"
+              data-alt="Ficha del planeta ${pl.nombre}">🔍 Ficha del planeta</button>
     </div>
-    <div class="tarjeta texto-historia mision-planeta">
-      <h3>${esFinal ? "Reto final" : "Tu misión"}: ${pl.minijuego}</h3>
-      <p>${pl.mision}</p>
+    ${esOrigen ? `<p class="aviso-origen">⭐ Es el planeta de origen de ${personajeJugador().nombre}: aquí te espera un momento clave.</p>` : ""}
+    <div class="comic" aria-live="polite">${vinetas}${vinetaPersonaje}</div>
+    ${completa ? `
+    <div class="tarjeta mision-planeta mision-corta${salvado ? "" : " nueva"}">
+      <p class="mision-etiqueta">${esFinal ? "🌟 Reto final" : "🎯 Tu misión"}: ${pl.minijuego}</p>
+      <p>${v.mision}</p>
       ${salvado ? `<p class="nota">✓ Ya salvaste este planeta y ganaste: ${pl.recompensa}.</p>` : ""}
-    </div>
+    </div>` : ""}
     <div class="navegacion">
-      <button class="boton secundario" data-accion="volverPolinave">← Volver a la Polinave</button>
-      ${salvado ? "" : `<button class="boton" data-accion="empezarMinijuego">${esFinal ? "Empezar el reto final →" : "Empezar la misión →"}</button>`}
+      <button class="boton secundario" data-accion="volverPolinave">← Polinave</button>
+      ${!completa
+        ? `<button class="boton" data-accion="siguienteVineta">Siguiente ▸</button>`
+        : salvado ? "" : `<button class="boton" data-accion="empezarMinijuego">${esFinal ? "¡Al reto final! 🚀" : "¡A la misión! 🚀"}</button>`}
     </div>
   </section>`;
+};
+
+ACCIONES.siguienteVineta = function () {
+  vinetasVistas++;
+  sonar("elegir");
+  dibujar('[data-accion="siguienteVineta"], [data-accion="empezarMinijuego"]');
+  const sec = app.querySelector(".pantalla");
+  if (sec) sec.classList.add("quieta");
 };
 
 ACCIONES.empezarMinijuego = function () { ir("minijuego"); };
@@ -340,24 +357,22 @@ ACCIONES.confirmarDecision = function () {
 // ---------------------------------------------------------------------
 PANTALLAS.recompensa = function () {
   const pl = PLANETAS[estado.planetaActual];
+  setTimeout(function () { sonar("ganar"); festejo(); }, 200);
   return `
   <section class="pantalla" style="--area:${pl.color}">
     <p class="antetitulo">${pl.nombre} está a salvo</p>
-    <h2 class="titulo">¡Misión cumplida!</h2>
+    <h2 class="titulo llegada">¡Misión cumplida!</h2>
     <div class="tarjeta recompensa">
-      <p class="recompensa-etiqueta">Recompensa</p>
+      <p class="recompensa-etiqueta">🎁 Recompensa</p>
       <h3 class="recompensa-nombre">${pl.recompensa}</h3>
       <p>${pl.recompensaTexto}</p>
       ${pl.palabra ? `
-        <p class="recompensa-etiqueta">Palabra clave para el reto final</p>
+        <p class="recompensa-etiqueta">🔑 Palabra clave para el reto final</p>
         <p class="palabra-clave">${pl.palabra}</p>` : ""}
+      <p class="nota">🚀 En la Polinave: ${pl.cambio}</p>
     </div>
     ${estado.planetaActual === planetaDeOrigen() && estado.decisionClave ? `
     <p class="aviso-origen">📓 Tu decisión en ${pl.nombre} quedó escrita en tu bitácora. La recordarás al final del viaje.</p>` : ""}
-    <div class="tarjeta texto-historia">
-      <h3>Cambio en la Polinave</h3>
-      <p>${pl.cambio}</p>
-    </div>
     <div class="navegacion">
       <span></span>
       <button class="boton" data-accion="verCambioNave">Volver a la Polinave →</button>

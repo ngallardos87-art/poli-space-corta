@@ -570,7 +570,7 @@ const SIGMA_CARGOS = [
     violeta: { nombre: "Kemi",  forma: "▲", habilidad: "Diagnóstico de fallas", valor: "Cooperación" } }
 ];
 // Cuántas parejas hay según el nivel que dieron las misiones Raven (propuesta).
-const SIGMA_PAREJAS_POR_NIVEL = { apoyo: 5, normal: 6, reto: 8 };
+const SIGMA_PAREJAS_POR_NIVEL = { apoyo: 4, normal: 5, reto: 6 }; // versión corta
 
 // =====================================================================
 // VITALIA-7 · Reto final: «El caso de la onda silenciosa»
@@ -683,15 +683,15 @@ const VITALIA = {
     avatar: "imagenes/personajes/avatar-zanarah.jpg",
     kit: "imagenes/personajes/zanarah-kit.png",
     ficha: "imagenes/personajes/zanarah.png",
-    bienvenida: "Bienvenidos al santuario. Soy Zánarah, la sanadora bio-resonante de Vitalia-7. El santuario late más despacio… escuchemos juntos qué lo está cansando.",
-    equipo: "No puedo resolver esto sola, y ustedes tampoco por separado: cada área de la tripulación guarda una pista. Las palabras clave que ganaron en los cinco planetas las abrirán.",
-    fase1: "Las esporas del santuario lo escribieron todo en esta sopa de letras. Busca las cinco palabras clave: cada una abre la pista de su planeta. Entre las letras también se esconden los nombres de quienes estuvieron aquí el día en que empezó todo. No te diré cuáles son: descúbrelos.",
-    sobrantes: "Las letras que nadie usó también tienen algo que decir. Léelas fila por fila, de izquierda a derecha: nombran el objeto que emite la onda.",
-    fase2: "Este es el mapa del santuario. Ubica a las seis personas con las reglas y las cinco pistas. Cuando todo encaje, sabremos quién estuvo a solas con Lúa.",
+    bienvenida: "Bienvenidos al santuario. Soy Zánarah, la sanadora bio-resonante de Vitalia-7.",
+    equipo: "Nadie puede resolver esto solo: cada área de la tripulación guarda una pista, y sus palabras clave la abren.",
+    fase1: "Busca las cinco palabras clave: cada una abre una pista. También se esconden los nombres de quienes estuvieron aquí ese día. ¡Descúbrelos!",
+    sobrantes: "Las letras que sobran, leídas fila por fila, nombran el objeto que emite la onda.",
+    fase2: "Ubica a las seis personas con las reglas y las pistas. Así sabremos quién estuvo a solas con Lúa.",
     apoyo: "Te ayudo con una persona: Murra estaba en la casilla (6, 3), en el río de savia.",
-    portador: "Así es. Quen no quiso hacerle daño a nadie: instaló un repetidor de señal para mejorar la conexión del laboratorio, sin medir su efecto en la salud.",
-    rastreo: "Lo que acabas de hacer se parece al rastreo de contactos en salud pública: saber quién estuvo con quién para encontrar el origen de un brote.",
-    fase3: "Ya sabemos qué cansa al santuario. Ahora ordena las cinco recompensas en un plan de cura. Piensa en qué hay que hacer primero.",
+    portador: "Así es. Quen no quiso hacer daño: instaló un repetidor de señal para mejorar la conexión del laboratorio, sin medir su efecto en la salud.",
+    rastreo: "Esto se parece al rastreo de contactos en salud pública: saber quién estuvo con quién para hallar el origen de un brote.",
+    fase3: "Ahora ordena las cinco recompensas en un plan de cura. ¿Qué va primero?",
     sintomas: "Los síntomas regresan…",
     mensaje: [
       "Quen no actuó con mala intención: instaló un aparato para mejorar algo, sin medir su efecto en la salud.",
@@ -890,7 +890,7 @@ const CYNIBE_SE_USAN = [
 
 // =====================================================================
 // ALBUCA · Laboratorio de mezclas (recetas: propuesta para revisar)
-// Las cantidades están en "partes". El juego elige 5 pedidos al azar.
+// Las cantidades están en "partes". El juego elige 3 pedidos al azar (versión corta).
 // =====================================================================
 const ALBUCA_COMPONENTES = [
   { id: "base",   nombre: "Base neutralizante (cal)",        corto: "Base",             icono: "🧂", color: "#8fd3ff" },
@@ -1152,4 +1152,66 @@ const BITACORA_CORTA = {
                    ["🖼️", "Exponer una galería de arte de los mundos visitados."]] },
   25: { texto: "Para mover los escombros del rey babosa, una palanca de 2 m necesita 10 N. Si el brazo mide 4 m, ¿cuánta fuerza necesitas?", dibujo: "palanca",
         opciones: [["", "5 N"], ["", "20 N"], ["", "10 N"], ["", "0 N"], ["", "2,5 N"]] }
+};
+
+// =====================================================================
+// HISTORIAS EN VIÑETAS (versión corta del juego) — PROPUESTA para que la autora la revise.
+// Resumen de la historia oficial de cada planeta en 2 viñetas cortas, una frase del personaje
+// de ese planeta y la misión en una línea. La historia completa sigue en PLANETAS[id].historia.
+// =====================================================================
+const VINETAS = {
+  cynibe: {
+    globos: [
+      ["🤖", "Hace 500 años, el Poliema creó androides para explorar Cynibe. Los androides se quedaron… y fabricaron más androides."],
+      ["🖥️", "Hoy Cynibe protege al sistema de los ciberataques, pero sus centros de datos trabajan sin pausa y gastan más energía, agua y minerales de los que necesitan."]
+    ],
+    quien: "norbertus",
+    dice: "Problema detectado: el planeta gasta más de lo que produce. Solución: encontrar lo que sobra.",
+    mision: "Busca lo que sobra en las salas y llévalo a la caneca correcta antes de que se acabe el tiempo."
+  },
+  albuca: {
+    globos: [
+      ["🐌", "Hace 3.500 años llegaron a Albuca unos invasores que se comían a sus habitantes. Entre ellos, el rey babosa se apoderó del planeta."],
+      ["🌧️", "Para defenderse, las plantas lanzaron lluvia ácida y volvieron tóxica la tierra. Espantaron a las plagas… pero el planeta se marchitó."]
+    ],
+    quien: "ruskia",
+    dice: "Mi casa. Menos charla: hay que limpiar esto.",
+    mision: "Prepara las mezclas que limpian la lluvia y el suelo: mide bien y hazlo rápido."
+  },
+  "astralis-0": {
+    globos: [
+      ["🍲", "Astralis-0 era la despensa de la galaxia: sus campos daban comida, color y fiesta a todos los planetas."],
+      ["🌾", "Por sembrar siempre lo mismo, los campos se volvieron grises, el suelo se agrietó y la comida empezó a faltar."]
+    ],
+    quien: "izanami",
+    dice: "Este planeta suena triste, como una canción a la que le faltan notas.",
+    mision: "Siembra, rota y combina cultivos para lograr una cosecha variada y nutritiva."
+  },
+  "aethel-mind": {
+    globos: [
+      ["📚", "Aethel-Mind es el planeta-biblioteca: durante siglos, cualquiera podía entrar a aprender lo que quisiera."],
+      ["⚡", "Con el tiempo, solo unos pocos pudieron entrar. La biblioteca se debilitó y las tormentas revolvieron sus libros y borraron su memoria."]
+    ],
+    quien: "lirat",
+    dice: "Interesante… si nadie usa el conocimiento, el conocimiento se apaga.",
+    mision: "Ordena los libros-memoria por tema y nivel para que la biblioteca vuelva a recordar."
+  },
+  "sigma-9": {
+    globos: [
+      ["💫", "Los anillos de Sigma-9 dan energía limpia a todo el sistema. Cada anillo gira con dos núcleos en equilibrio."],
+      ["🔌", "Durante siglos, solo un grupo pudo mandar y estudiar. Con la mitad de los núcleos apagados llegaron los apagones."]
+    ],
+    quien: "onwrell",
+    dice: "Con la mitad de los núcleos apagados, la probabilidad de equilibrio es cero.",
+    mision: "Forma parejas de mando con las mismas oportunidades para volver a encender los anillos."
+  },
+  "vitalia-7": {
+    globos: [
+      ["🌿", "Vitalia-7 era el santuario médico de la galaxia: un planeta que brillaba con esporas que curan."],
+      ["💤", "Hoy una onda silenciosa de cansancio lo recorre. La primera en enfermar fue Lúa, la cuidadora del santuario."]
+    ],
+    quien: "zanarah",
+    dice: "El santuario late más despacio… escuchemos juntos qué lo está cansando.",
+    mision: "Encuentra las pistas, descubre quién llevaba la fuente de la onda y arma el plan de cura."
+  }
 };

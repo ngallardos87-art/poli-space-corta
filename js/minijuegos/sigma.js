@@ -89,14 +89,12 @@
     <section class="pantalla sigma" style="--area:${pl.color}">
       <p class="antetitulo">Sigma-9 · Minijuego</p>
       <h2 class="titulo">Parejas en Equilibrio</h2>
-      <div class="tarjeta texto-historia">
-        <p>Cada anillo de Sigma-9 gira con dos núcleos: el <strong>☀ dorado</strong> y el <strong>☾ violeta</strong>.
-        Durante siglos, solo un grupo pudo tomar el mando y la mitad de los núcleos se apagó.</p>
-        <p><strong>Tu misión:</strong> voltea las cartas de dos en dos y forma <strong>parejas de mando</strong>: dos
-        habitantes, uno de cada núcleo, que compartan <strong>el mismo cargo del Consejo</strong>, con las mismas
-        oportunidades y responsabilidades. Cada pareja equilibrada vuelve a encender su anillo.</p>
-        <p class="nota">Tienes una ayuda: <strong>${juego.ayuda}</strong> te deja ver todas las cartas por 3 segundos.${extra}</p>
-      </div>
+      ${introJuego(
+        "Voltea las cartas y forma <strong>parejas de mando</strong> con el mismo cargo: una ☀ dorada y una ☾ violeta.",
+        `<p>Voltea las cartas de dos en dos. Una pareja equilibrada son dos habitantes, uno de cada núcleo, que comparten
+        <strong>el mismo cargo del Consejo</strong>, con las mismas oportunidades y responsabilidades. Cada pareja
+        equilibrada vuelve a encender su anillo; si no, las cartas regresan al tablero.</p>`,
+        `Tu ayuda <strong>${juego.ayuda}</strong> te deja ver todas las cartas por 3 segundos.${extra}`)}
       <ul class="anillos" aria-label="Anillos de Sigma-9">${juego.cargos.map(htmlAnillo).join("")}</ul>
       <div class="sigma-barra">
         <span id="sigma-cuenta">Parejas: 0 de ${juego.cargos.length} · Intentos: 0</span>

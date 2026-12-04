@@ -1,6 +1,6 @@
 // =====================================================================
 // POLI SPACE — Sonidos suaves (hechos con código: no necesitan archivos ni internet)
-// sonar("elegir"), sonar("avanzar") o sonar("planeta"). Se pueden silenciar con un botón;
+// sonar("elegir"), sonar("avanzar"), sonar("planeta") o sonar("ganar"). Se pueden silenciar con un botón;
 // la preferencia se guarda en este navegador.
 // =====================================================================
 
@@ -60,8 +60,33 @@
         osc.start(t); osc.stop(t + 0.45);
       } else if (tipo === "planeta") {
         [523, 659, 784, 1047].forEach(function (f, i) { nota(f, i * 0.11, 0.35, 0.07, "triangle"); });
+      } else if (tipo === "ganar") {
+        // pequeña fanfarria y unos destellos
+        [523, 659, 784, 659, 1047].forEach(function (f, i) { nota(f, i * 0.12, 0.4, 0.07, "triangle"); });
+        [1568, 2093, 1760].forEach(function (f, i) { nota(f, 0.7 + i * 0.09, 0.25, 0.03, "sine"); });
       }
     } catch (e) { /* si el navegador no permite sonido, el juego sigue en silencio */ }
+  };
+
+  // Lluvia de estrellas para festejar (se borra sola; no aparece si el sistema pide menos movimiento).
+  window.festejo = function () {
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e) { /* sigue */ }
+    const capa = document.createElement("div");
+    capa.className = "festejo";
+    capa.setAttribute("aria-hidden", "true");
+    const figuras = ["⭐", "✨", "🌟", "💫"];
+    for (let i = 0; i < 28; i++) {
+      const e = document.createElement("span");
+      e.textContent = figuras[i % figuras.length];
+      e.style.left = Math.random() * 100 + "%";
+      e.style.animationDelay = (Math.random() * 0.9).toFixed(2) + "s";
+      e.style.fontSize = (1 + Math.random() * 1.4).toFixed(2) + "rem";
+      capa.appendChild(e);
+    }
+    document.body.appendChild(capa);
+    setTimeout(function () { capa.remove(); }, 3400);
   };
 
   // Botón para silenciar (se puede poner en cualquier pantalla).

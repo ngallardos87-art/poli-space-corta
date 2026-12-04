@@ -9,7 +9,7 @@
 // =====================================================================
 
 (function () {
-  const TEMPORADAS = 4;
+  const TEMPORADAS = 3; // versión corta
   let juego = null;
 
   function cultivo(id) { return ASTRALIS_CULTIVOS.filter(function (c) { return c.id === id; })[0]; }
@@ -212,21 +212,16 @@
     <section class="pantalla astralis" style="--area:${pl.color}">
       <p class="antetitulo">Astralis-0 · Minijuego en solitario</p>
       <h2 class="titulo">Cultivo Cromático</h2>
-      <div class="tarjeta texto-historia">
-        <p>Los campos de Astralis-0 eran un solo monocultivo de maíz, y los suelos se agrietaron. Tienes
-        <strong>${TEMPORADAS} temporadas</strong>, 6 parcelas, agua y semillas ancestrales limitadas para lograr una cosecha
-        <strong>variada y equilibrada</strong>.</p>
-        <p><strong>Cómo se juega:</strong> elige una semilla y toca una parcela para sembrarla (tócala otra vez para
-        quitarla). Al cosechar, el suelo cambia:</p>
+      ${introJuego(
+        `En <strong>${TEMPORADAS} temporadas</strong>, siembra y rota cultivos para lograr una cosecha <strong>variada y equilibrada</strong>.`,
+        `<p>Elige una semilla y toca una parcela para sembrarla (tócala otra vez para quitarla). Al cosechar, el suelo cambia:</p>
         <ul>
           <li>Repetir el mismo cultivo que antes: el suelo pierde 2 puntos. Otro cultivo: pierde 1.</li>
           <li>Legumbres 🥜 y Semillas Prisma 🌈: el suelo <strong>gana</strong> 1 punto. Sin sembrar: la parcela descansa y gana 1.</li>
           <li>En un suelo <strong>agotado</strong> solo crecen legumbres o Semillas Prisma. En un suelo <strong>fértil</strong> la cosecha es doble.</li>
           <li>Marca dos semillas distintas en «combinar» para crear una <strong>Semilla Prisma</strong>: da cosecha de los dos grupos.</li>
-        </ul>
-        <p class="nota">Tienes una ayuda: <strong>${juego.ayuda}</strong> encuentra un canal de riego escondido (+2 de agua en
-        una temporada).${textoExtraOrigen("astralis-0")}</p>
-      </div>
+        </ul>`,
+        `Tu ayuda <strong>${juego.ayuda}</strong> encuentra un canal de riego escondido (+2 de agua en una temporada).${textoExtraOrigen("astralis-0")}`)}
       <p id="as-mensaje" class="sigma-mensaje" role="status" aria-live="polite">Elige una semilla para empezar a sembrar.</p>
       <div id="as-zona">${htmlZona()}</div>
       <div class="navegacion">

@@ -1,7 +1,8 @@
 // =====================================================================
 // POLI SPACE — Cierre de la bitácora (al volver a la nave con los seis planetas a salvo)
-// Recorrido: bienvenida → misión 26 (valores) → misión 27 (planeta) → pregunta abierta
-//            → final del personaje → ficha de resultado (se puede imprimir o guardar en PDF).
+// Recorrido (versión corta): final del personaje → misión 26 (valores) → misión 27 (planeta)
+//            con la pregunta abierta en la misma pantalla → ficha de resultado (imprimible).
+// Las pantallas "pregunta-abierta" y "final" siguen existiendo solo para partidas guardadas antes.
 // Nada de esto tiene respuestas correctas ni incorrectas.
 // =====================================================================
 
@@ -74,22 +75,37 @@
   // Bienvenida al cierre
   // ---------------------------------------------------------------------
   PANTALLAS["cierre-inicio"] = function () {
+    // Versión corta: la bienvenida al cierre muestra de una vez el final del personaje.
     const p = personajeJugador();
+    const idPersonaje = AREAS[estado.resultado.principal].personaje;
+    const f = CIERRE.finales[idPersonaje];
+    const tipo = tipoFinal();
+    const nombreFinal = tipo === "crecimiento" ? "Final de crecimiento" : "Final de camino abierto";
+    const explicacion = tipo === "crecimiento"
+      ? `${p.nombre} logró equilibrar su punto débil.`
+      : `${p.nombre} reconoce su punto débil y sabe qué le falta aprender. El camino sigue abierto.`;
+    setTimeout(function () { sonar("planeta"); }, 250);
     return seccion(`
-      ${cabecera("", "De vuelta en la Polinave")}
+      ${cabecera("", "El final de " + p.nombre)}
+      <p class="instruccion">Los seis planetas están a salvo, ${nombreJugador()}. La Polinave brilla completa. ✨</p>
       <div class="resultado-cuerpo">
-        <img class="avatar-mediano" src="${p.avatar}" alt="${p.nombre}">
+        <button class="imagen-boton avatar-grande" data-accion="verImagen" data-valor="${p.ficha}" data-alt="Ficha de ${p.nombre}">
+          <img src="${p.avatar}" alt="${p.nombre}">
+          <span class="lupa">Ver ficha completa</span>
+        </button>
         <div class="tarjeta texto-historia">
-          <p>Los seis planetas están a salvo, ${nombreJugador()}. La Polinave brilla completa y la tripulación por fin
-          descansa junta.</p>
-          <p>Antes de volver al Poliema, abres otra vez tu <strong>bitácora de viaje</strong>. Quedan dos misiones y una
-          pregunta para ti.</p>
-          <p class="nota">Aquí no hay respuestas correctas ni incorrectas: solo lo que tú piensas.</p>
+          <p class="chip">${tipo === "crecimiento" ? "🌱" : "🧭"} ${nombreFinal}</p>
+          <p><strong>${explicacion}</strong></p>
+          <p>${f[tipo]}</p>
+          <p class="arco"><strong>Su viaje:</strong> ${f.arco}</p>
+          <p class="nota">Ningún final es un fracaso: los dos muestran a alguien que aprendió algo de sí.</p>
         </div>
       </div>
+      <p class="instruccion">Antes de volver al Poliema, tu bitácora tiene <strong>dos preguntas</strong> para ti.
+        No hay respuestas correctas ni incorrectas.</p>
       <div class="navegacion">
-        <button class="boton secundario" data-accion="volverPolinave">← Volver a la Polinave</button>
-        <button class="boton" data-accion="irCierre" data-valor="mision26">Abrir la bitácora →</button>
+        <button class="boton secundario" data-accion="volverPolinave">← Polinave</button>
+        <button class="boton" data-accion="irCierre" data-valor="mision26">Abrir la bitácora 📓</button>
       </div>`);
   };
 
@@ -118,7 +134,7 @@
         </li>`;
     }).join("");
     return seccion(`
-      ${cabecera("Misión 26", "Lo que más te importa")}
+      ${cabecera("Pregunta 1 de 2", "Lo que más te importa")}
       <div class="tarjeta">
         <h3 class="pregunta">${CIERRE.textoMision26}</h3>
         <p class="instruccion-oscura">Usa las flechas ▲ ▼. Arriba (1) queda lo más importante para ti; abajo (4), lo menos importante.</p>
@@ -166,27 +182,34 @@
       const marcada = est.planeta27 === o.letra;
       const pl = PLANETAS[o.planeta];
       return `
-        <button class="opcion opcion-planeta${marcada ? " elegida" : ""}" data-accion="elegir27" data-valor="${o.letra}"
+        <button class="carta-opcion carta-planeta${marcada ? " elegida" : ""}" data-accion="elegir27" data-valor="${o.letra}"
                 aria-pressed="${marcada}">
-          <span class="letra">${o.letra}</span>
+          <span class="carta-letra">${o.letra}</span>
           <img class="opcion-mini" src="${pl.mini}" alt="">
-          <span class="opcion-texto">${o.texto}</span>
+          <span class="carta-texto">${o.texto}</span>
         </button>`;
     }).join("");
     return seccion(`
-      ${cabecera("Misión 27", "El planeta que no se te olvida")}
+      ${cabecera("Pregunta 2 de 2", "El planeta que no se te olvida")}
       <div class="tarjeta">
         <h3 class="pregunta">${CIERRE.textoMision27}</h3>
-        <div class="opciones" role="group" aria-label="Planetas">${opciones}</div>
+        <div class="cartas-opciones" role="group" aria-label="Planetas">${opciones}</div>
+      </div>
+      <div class="tarjeta">
+        <label class="pregunta" for="respuesta-abierta">✍️ ${CIERRE.preguntaAbierta}</label>
+        <textarea id="respuesta-abierta" class="cuadro-texto" rows="4" maxlength="1200"
+                  placeholder="Escribe con tus palabras (puedes dejarlo en blanco).">${escaparHTML(est.respuestaAbierta)}</textarea>
+        <p class="nota">Se guarda solo en este navegador y aparecerá en tu ficha.</p>
       </div>
       <div class="navegacion">
         <button class="boton secundario" data-accion="irCierre" data-valor="mision26">← Atrás</button>
-        <button class="boton" data-accion="irCierre" data-valor="pregunta-abierta" ${est.planeta27 ? "" : "disabled"}>Siguiente →</button>
+        <button class="boton" data-accion="verFicha" ${est.planeta27 ? "" : "disabled"}>Ver mi ficha de resultado →</button>
       </div>`);
   };
 
   ACCIONES.elegir27 = function (boton) {
     c().planeta27 = boton.dataset.valor;
+    sonar("elegir");
     guardarPartida(estado);
     dibujarQuieto('[data-accion="elegir27"][data-valor="' + boton.dataset.valor + '"]');
   };
@@ -352,7 +375,7 @@
       <p class="aviso-ficha">⭐ ${CIERRE.avisoFicha}</p>
 
       <div class="navegacion no-imprimir">
-        <button class="boton secundario" data-accion="irCierre" data-valor="final">← Atrás</button>
+        <button class="boton secundario" data-accion="irCierre" data-valor="mision27">← Atrás</button>
         <button class="boton secundario" data-accion="volverPolinave">Ir a la Polinave</button>
         <button class="boton" data-accion="imprimirFicha">🖨️ Imprimir / guardar en PDF</button>
       </div>`, "ficha");

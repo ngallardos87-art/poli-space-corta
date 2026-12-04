@@ -15,7 +15,7 @@
   function nuevaPartida() {
     const ayuda = ayudaDelPlaneta("albuca");
     juego = {
-      pedidos: mezclar(ALBUCA_PEDIDOS.slice()).slice(0, 5),
+      pedidos: mezclar(ALBUCA_PEDIDOS.slice()).slice(0, 3), // versión corta: 3 pedidos
       actual: 0,
       mezcla: { base: 0, filtro: 0, micro: 0 },
       tiempo: 0,
@@ -135,7 +135,7 @@
       .map(function (k) { return k.corto.toLowerCase(); });
     return `
       <div class="al-barra">
-        <span class="chip">Pedido ${juego.actual + 1} de 5</span>
+        <span class="chip">Pedido ${juego.actual + 1} de ${juego.pedidos.length}</span>
         <span id="al-tiempo" class="cy-tiempo">⏱ ${juego.tiempo} s</span>
         <span class="al-puntos">⭐ ${juego.puntos} puntos</span>
         <button class="boton secundario" data-accion="ayudaAlbuca" ${juego.ayudas > 0 && juego.fase === "jugando" && !juego.exacto ? "" : "disabled"}>
@@ -204,16 +204,12 @@
     <section class="pantalla albuca" style="--area:${pl.color}">
       <p class="antetitulo">Albuca · Minijuego</p>
       <h2 class="titulo">Laboratorio de mezclas</h2>
-      <div class="tarjeta texto-historia">
-        <p>Cada zona dañada de Albuca llega como un <strong>pedido</strong>. Prepara la mezcla con las proporciones
-        correctas: <strong>bases neutralizantes</strong>, <strong>filtros minerales</strong> y
-        <strong>microorganismos</strong> que limpian el suelo.</p>
-        <p><strong>Cómo se juega:</strong> mantén presionado el botón de un componente para verterlo y suéltalo cuando el
-        medidor llegue a la cantidad del pedido. Con el teclado: mantén presionada la barra espaciadora sobre el botón.
-        Luego pulsa <strong>Entregar</strong>. Ganas puntos por precisión y por rapidez.</p>
-        <p class="nota">Tienes una ayuda: con <strong>${juego.ayuda}</strong>, en un pedido cada componente se detiene solo
-        en la medida exacta.${textoExtraOrigen("albuca")}</p>
-      </div>
+      ${introJuego(
+        "Cada zona dañada llega como un <strong>pedido</strong>: vierte la mezcla justa, ¡y rápido!",
+        `<p>Mantén presionado el botón de un componente para verterlo y suéltalo cuando el medidor llegue a la cantidad
+        del pedido (con el teclado: mantén presionada la barra espaciadora sobre el botón). Luego pulsa
+        <strong>Entregar</strong>. Ganas puntos por precisión y por rapidez.</p>`,
+        `Tu ayuda <strong>${juego.ayuda}</strong> hace que, en un pedido, cada componente se detenga solo en la medida exacta.${textoExtraOrigen("albuca")}`)}
       <p id="al-mensaje" class="sigma-mensaje" role="status" aria-live="polite">Lee el pedido y empieza a verter.</p>
       <div id="al-zona">${htmlZona()}</div>
       <div class="navegacion">

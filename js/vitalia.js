@@ -52,6 +52,7 @@
   function cambiarFase(n) {
     v().fase = n;
     mensaje = "";
+    sonar(n === 4 ? "planeta" : "avanzar");
     problemas = null;
     inicioSeleccion = null;
     personaElegida = null;
@@ -123,10 +124,8 @@
       <p class="antetitulo">Vitalia-7 · Reto final</p>
       <h2 class="titulo">El caso de la onda silenciosa</h2>
       ${burbujaZanarah([z.bienvenida, z.equipo])}
-      <div class="tarjeta texto-historia">
-        <p>El reto tiene tres fases y cada una usa algo que ganaste en los planetas:</p>
-        ${indicadorFases(0)}
-      </div>
+      <p class="instruccion">Tres fases, y cada una usa algo que ganaste en los planetas:</p>
+      ${indicadorFases(0)}
       <div class="navegacion">
         <button class="boton secundario" data-accion="verImagen" data-valor="${z.kit}"
                 data-alt="Kit de Zánarah: sus herramientas de sanadora">Ver más de Zánarah</button>
@@ -277,6 +276,7 @@
       mensaje = `Ya habías encontrado ${palabra}.`;
     } else {
       est.encontradas[palabra] = casillas;
+      sonar("elegir");
       const clave = VITALIA.palabrasClave.filter(function (p) { return p.palabra === palabra; })[0];
       if (clave) {
         const pl = PLANETAS[clave.planeta];
@@ -303,6 +303,7 @@
     const correcto = VITALIA.objeto;
     if (escrito === correcto || escrito === correcto.replace("Ñ", "N")) {
       v().objeto = true;
+      sonar("planeta");
       mensaje = "¡Correcto! Es un repetidor de señal.";
     } else {
       pistaObjeto = true;
@@ -507,6 +508,7 @@
     problemas = revisarTablero(est.tablero);
     if (problemas.length === 0) {
       est.resuelto = true; // el tablero tiene una sola solución, así que esta es la correcta
+      sonar("planeta");
       mensaje = "¡Todas las reglas y pistas se cumplen!";
       redibujar('[data-accion="elegirPortador"]');
     } else {
@@ -520,6 +522,7 @@
     const id = boton.dataset.valor;
     if (id === VITALIA.portador) {
       est.portador = true;
+      sonar("ganar");
       mensaje = `¡Sí! ${personaPorId(id).nombre} era la única persona con Lúa en el laboratorio.`;
       redibujar('[data-accion="vitaliaFase"]');
     } else {
@@ -605,10 +608,8 @@
       <h2 class="titulo">¡El santuario vuelve a latir!</h2>
       ${indicadorFases(4)}
       ${burbujaZanarah(VITALIA.zanarah.mensaje)}
-      <div class="tarjeta texto-historia">
-        <p>Los bosques medicinales despiertan, los ríos de savia vuelven a correr y los habitantes recuperan sus
-        fuerzas. Lo lograron entre todos: cada área de la tripulación aportó su pista.</p>
-      </div>
+      <p class="instruccion">🌿 Los bosques despiertan, la savia vuelve a correr y los habitantes recuperan sus fuerzas.
+        Lo lograron entre todos: cada área aportó su pista.</p>
       <div class="navegacion">
         <span></span>
         <button class="boton" data-accion="ganarMinijuego">Recibir el Elixir de Bio-Resonancia →</button>

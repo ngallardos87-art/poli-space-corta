@@ -1,11 +1,12 @@
 // =====================================================================
 // POLI SPACE — Minijuego de Cynibe: Búsqueda de lo que sobra
-// Tres salas cerradas que cambian en cada partida (sala, objetos y posiciones al azar).
+// Dos salas cerradas (versión corta) que cambian en cada partida (sala, objetos y posiciones al azar).
 // Con la lista en mano, el jugador encuentra lo que sobra, lo recoge y lo lleva a la
 // caneca correcta (reutilizar, reparar, reciclar o desechar) antes de que se acabe el tiempo.
 // =====================================================================
 
 (function () {
+  const NUM_SALAS = 2;
   const COLUMNAS = 6, FILAS = 4;
   let juego = null;
   let reloj = null; // el temporizador de la sala
@@ -13,7 +14,7 @@
   function nuevaPartida() {
     const ayuda = ayudaDelPlaneta("cynibe");
     juego = {
-      salas: mezclar(CYNIBE_SALAS.slice()).slice(0, 3),
+      salas: mezclar(CYNIBE_SALAS.slice()).slice(0, NUM_SALAS),
       sobranLibres: mezclar(CYNIBE_SOBRAN.slice()), // se van sacando para no repetir objetos entre salas
       numSala: 0,
       sala: null,
@@ -124,7 +125,7 @@
       final = `
         <div class="tarjeta sigma-ganaste">
           <h3>¡Cynibe vuelve a respirar!</h3>
-          <p>Limpiaste las tres salas: lo que sirve se reutiliza o se repara, y lo demás se recicla o se desecha bien.
+          <p>Limpiaste las salas: lo que sirve se reutiliza o se repara, y lo demás se recicla o se desecha bien.
           Los centros de datos ya no gastan energía, agua ni minerales de más.</p>
           <button class="boton" data-accion="ganarMinijuego">Continuar →</button>
         </div>`;
@@ -132,7 +133,7 @@
 
     return `
       <div class="cy-barra">
-        <span class="chip">${s.info.icono} Sala ${juego.numSala + 1} de 3: ${s.info.nombre}</span>
+        <span class="chip">${s.info.icono} Sala ${juego.numSala + 1} de ${NUM_SALAS}: ${s.info.nombre}</span>
         <span id="cy-tiempo" class="cy-tiempo ${juego.tiempo <= 15 ? "poco" : ""}" aria-label="Tiempo restante">${textoTiempo()}</span>
         <button class="boton secundario" data-accion="ayudaCynibe" ${juego.ayudas > 0 && juego.estadoSala === "jugando" ? "" : "disabled"}>
           ✨ Usar ${juego.ayuda} (${juego.ayudas})</button>
@@ -167,13 +168,11 @@
     <section class="pantalla cynibe" style="--area:${pl.color}">
       <p class="antetitulo">Cynibe · Minijuego</p>
       <h2 class="titulo">Búsqueda de lo que sobra</h2>
-      <div class="tarjeta texto-historia">
-        <p>Las bodegas y talleres de Cynibe están llenos de cosas que ya no se usan. Con la <strong>lista</strong> en
-        mano, encuentra lo que sobra en cada sala, recógelo y llévalo a la caneca correcta antes de que se acabe el tiempo.</p>
-        <p><strong>Cómo se juega:</strong> toca un objeto y después la caneca (o arrástralo hasta ella). Cuidado: algunos
-        objetos <strong>sí se usan</strong> y deben quedarse. Una caneca equivocada te quita 5 segundos.</p>
-        <p class="nota">Tienes una ayuda: <strong>${juego.ayuda}</strong> te da 20 segundos más y señala un objeto de la lista.${textoExtraOrigen("cynibe")}</p>
-      </div>
+      ${introJuego(
+        "Encuentra lo que <strong>sobra</strong> en cada sala y llévalo a la caneca correcta antes de que se acabe el tiempo.",
+        `<p>Toca un objeto y después la caneca (o arrástralo hasta ella). Cuidado: algunos objetos <strong>sí se usan</strong>
+        y deben quedarse. Una caneca equivocada te quita 5 segundos.</p>`,
+        `Tu ayuda <strong>${juego.ayuda}</strong> te da 20 segundos más y señala un objeto de la lista.${textoExtraOrigen("cynibe")}`)}
       <p id="cy-mensaje" class="sigma-mensaje" role="status" aria-live="polite">Busca en la sala los objetos de la lista.</p>
       <div id="cy-zona">${htmlZona()}</div>
       <div class="navegacion">
@@ -218,7 +217,7 @@
       let texto = `✓ ${caneca.icono} <strong>${o.dato.nombre}</strong> → ${caneca.nombre}. ${o.dato.porque}`;
       if (faltan() === 0) {
         pararReloj();
-        if (juego.numSala === 2) { juego.estadoSala = "ganado"; texto += " ¡Las tres salas están en orden!"; }
+        if (juego.numSala === NUM_SALAS - 1) { juego.estadoSala = "ganado"; texto += " ¡Las salas están en orden!"; }
         else juego.estadoSala = "lista";
       }
       avisar("cy-mensaje", texto);

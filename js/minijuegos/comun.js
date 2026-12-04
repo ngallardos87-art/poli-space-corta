@@ -37,6 +37,19 @@ function textoExtraOrigen(idPlaneta) {
     ? ` Como ${PLANETAS[idPlaneta].nombre} es tu planeta de origen, tienes una ayuda más.` : "";
 }
 
+// Presentación corta de un minijuego: una frase y un botón "¿Cómo se juega?" que se abre si hace falta.
+function introJuego(resumen, detalle, ayuda) {
+  return `
+    <div class="intro-juego">
+      <p class="intro-resumen">${resumen}</p>
+      <details class="como-se-juega">
+        <summary>❓ ¿Cómo se juega?</summary>
+        ${detalle}
+        <p class="nota">✨ ${ayuda}</p>
+      </details>
+    </div>`;
+}
+
 // Escribe un mensaje en una zona "status" si todavía existe (el jugador pudo haber salido).
 function avisar(idZona, html) {
   const zona = document.getElementById(idZona);

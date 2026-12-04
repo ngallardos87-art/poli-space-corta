@@ -11,8 +11,8 @@
 
   function nuevaPartida() {
     const nivel = nivelJuego();
-    // Apoyo: solo básico y avanzado, con estrellas de nivel. Reto: solo el título.
-    const niveles = nivel === "apoyo" ? [0, 2] : [0, 1, 2];
+    // Apoyo: con estrellas de nivel. Reto: solo el título.
+    const niveles = [0, 2]; // versión corta: 10 libros (básico y avanzado) en todos los niveles
     const libros = [];
     BIBLIOTECA_TEMAS.forEach(function (t) {
       niveles.forEach(function (n) {
@@ -132,13 +132,11 @@
     <section class="pantalla biblioteca" style="--area:${pl.color}">
       <p class="antetitulo">Aethel-Mind · Minijuego</p>
       <h2 class="titulo">Biblioteca viva</h2>
-      <div class="tarjeta texto-historia">
-        <p>Las tormentas electromagnéticas revolvieron los libros-memoria. Ubica cada libro en su estantería según su
-        <strong>tema</strong> (las columnas) y su <strong>nivel</strong> (de básico a avanzado).</p>
-        <p><strong>Cómo se juega:</strong> arrastra un libro hasta su hueco, o tócalo y luego toca el hueco. Si un libro
-        queda mal, la estantería <strong>se inclina ⚠</strong> y hay que corregirla.</p>
-        <p class="nota">Tienes una ayuda: <strong>${juego.ayuda}</strong> te muestra el lugar de un libro.${textoExtraOrigen("aethel-mind")}</p>
-      </div>
+      ${introJuego(
+        "Ubica cada libro-memoria en su estante: <strong>tema</strong> (columna) y <strong>nivel</strong> (básico o avanzado).",
+        `<p>Arrastra un libro hasta su hueco, o tócalo y luego toca el hueco. Si un libro queda mal, la estantería
+        <strong>se inclina ⚠</strong> y hay que corregirla.</p>`,
+        `Tu ayuda <strong>${juego.ayuda}</strong> te muestra el lugar de un libro.${textoExtraOrigen("aethel-mind")}`)}
       <p id="bib-mensaje" class="sigma-mensaje" role="status" aria-live="polite">Elige un libro para empezar.</p>
       <div id="bib-zona">${htmlZona()}</div>
       <div class="navegacion">

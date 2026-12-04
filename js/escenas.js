@@ -1,12 +1,14 @@
 // =====================================================================
 // POLI SPACE — Escenas en la Polinave (entre planetas)
-// Después de cada uno de los 4 primeros planetas salvados, el personaje del jugador
-// conversa con un compañero. Cada respuesta refleja un tipo de Holland; se guarda en
+// Versión corta: 2 escenas, después del 2.º y del 4.º planeta salvado; el personaje del
+// jugador conversa con cada uno de sus dos compañeros. Cada respuesta refleja un tipo de Holland; se guarda en
 // estado.escenas, pero NUNCA cambia el personaje.
 // =====================================================================
 
 (function () {
-  const CUANTAS = 4;
+  const CUANTAS = 2;
+  const CADA = 2; // una escena cada 2 planetas salvados
+  const ICONOS = { realista: "🔧", investigador: "🔬", artista: "🎨", social: "🤝", emprendedor: "🚀", detallista: "📋" };
 
   // Las 4 escenas del personaje: se alternan sus dos parejas (alianza o roce).
   function escenasDelJugador() {
@@ -21,11 +23,11 @@
     return lista.slice(0, CUANTAS);
   }
 
-  // ¿Hay una escena esperando? (una por cada planeta salvado, hasta 4)
+  // ¿Hay una escena esperando? (una cada 2 planetas salvados, hasta 2)
   window.escenaPendiente = function () {
     if (!estado.resultado || !estado.resultado.principal) return null;
     const vistas = (estado.escenas || []).length;
-    if (vistas >= CUANTAS || vistas >= cuantosLibresSalvados()) return null;
+    if (vistas >= CUANTAS || cuantosLibresSalvados() < (vistas + 1) * CADA) return null;
     return escenasDelJugador()[vistas];
   };
 
@@ -53,9 +55,10 @@
     const opciones = opcionesMezcladas.tipos.map(function (tipo, i) {
       const marcada = elegida === tipo;
       return `
-        <button class="opcion${marcada ? " elegida" : ""}" data-accion="elegirRespuesta" data-valor="${tipo}" aria-pressed="${marcada}">
-          <span class="letra">${LETRAS[i] || i + 1}</span>
-          <span class="opcion-texto">${esc.opciones[tipo]}</span>
+        <button class="carta-opcion${marcada ? " elegida" : ""}" data-accion="elegirRespuesta" data-valor="${tipo}" aria-pressed="${marcada}">
+          <span class="carta-letra">${LETRAS[i] || i + 1}</span>
+          <span class="carta-icono" aria-hidden="true">${ICONOS[tipo] || "✦"}</span>
+          <span class="carta-texto">${esc.opciones[tipo]}</span>
         </button>`;
     }).join("");
     const numero = (estado.escenas || []).length + 1;
@@ -76,20 +79,23 @@
       </div>
       <div class="tarjeta">
         <h3 class="pregunta">${esc.pregunta}</h3>
-        <p class="nota">No hay respuestas buenas ni malas: elige lo que tú harías.</p>
-        <div class="opciones" role="group" aria-label="Respuestas">${opciones}</div>
-      </div>
-      <div class="navegacion">
-        <button class="boton" data-accion="confirmarRespuesta" ${elegida ? "" : "disabled"}>Responder →</button>
+        <p class="nota">No hay respuestas buenas ni malas: toca lo que tú harías.</p>
+        <div class="cartas-opciones" role="group" aria-label="Respuestas">${opciones}</div>
       </div>
     </section>`;
   };
 
+  // Al tocar una respuesta: se marca, suena y la escena sigue sola.
   ACCIONES.elegirRespuesta = function (boton) {
+    if (elegida) return; // ya respondió: esperando el paso a la siguiente pantalla
     elegida = boton.dataset.valor;
+    sonar("elegir");
     dibujar('[data-accion="elegirRespuesta"][data-valor="' + elegida + '"]');
     const sec = app.querySelector(".pantalla");
     if (sec) sec.classList.add("quieta");
+    const carta = app.querySelector('[data-accion="elegirRespuesta"][data-valor="' + elegida + '"]');
+    if (carta) carta.classList.add("salta");
+    setTimeout(function () { if (estado.pantalla === "escena") ACCIONES.confirmarRespuesta(); }, 750);
   };
 
   ACCIONES.confirmarRespuesta = function () {
