@@ -57,11 +57,10 @@
           <span class="carta-dorso" aria-hidden="true"><span>Σ</span></span>
           <span class="carta-frente nucleo-${carta.nucleo}" aria-hidden="true">
             <span class="carta-nucleo">${n.simbolo} ${n.nombre}</span>
-            <span class="carta-forma">${p.forma}</span>
-            <strong class="carta-nombre">${p.nombre}</strong>
-            <span class="carta-cargo">${carta.cargo.cargo}</span>
-            <span class="carta-detalle">Habilidad: ${p.habilidad}</span>
-            <span class="carta-detalle">Valor: ${p.valor}</span>
+            <span class="carta-icono-cargo">${carta.cargo.icono}</span>
+            <strong class="carta-cargo">${carta.cargo.cargo}</strong>
+            <span class="carta-nombre">${p.forma} ${p.nombre}</span>
+            <span class="carta-detalle">${p.habilidad} · ${p.valor}</span>
           </span>
         </span>
       </button>`;
@@ -70,9 +69,13 @@
   function htmlAnillo(c) {
     return `
       <li class="anillo" id="anillo-${c.id}">
-        <span class="anillo-circulo" aria-hidden="true"><span class="nucleo-a">☀</span><span class="nucleo-b">☾</span></span>
+        <span class="anillo-marco" aria-hidden="true">
+          <span class="anillo-circulo"><span class="nucleo-a">☀</span><span class="nucleo-b">☾</span></span>
+          <span class="anillo-icono">${c.icono}</span>
+        </span>
         <span class="anillo-nombre" title="${c.cargo}">${c.anillo}</span>
         <span class="anillo-estado">Apagado</span>
+        <span class="anillo-pareja"></span>
       </li>`;
   }
 
@@ -169,6 +172,9 @@
       const anillo = document.getElementById("anillo-" + a.cargo.id);
       anillo.classList.add("encendido");
       anillo.querySelector(".anillo-estado").textContent = "✓ Encendido";
+      // la pareja queda junta bajo su anillo encendido
+      anillo.querySelector(".anillo-pareja").textContent =
+        `☀ ${a.nucleo === "dorado" ? a.persona.nombre : b.persona.nombre} + ☾ ${a.nucleo === "dorado" ? b.persona.nombre : a.persona.nombre}`;
       mensaje(`¡Anillo de ${a.cargo.cargo} encendido! <strong>${a.persona.nombre}</strong> y
         <strong>${b.persona.nombre}</strong> comparten el cargo con las mismas oportunidades y responsabilidades.
         ${a.cargo.tarea}`);

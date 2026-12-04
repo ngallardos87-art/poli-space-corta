@@ -572,6 +572,15 @@ dialog#visor::backdrop { background: rgba(10, 6, 25, 0.85); }
   transition: border-color 0.4s, box-shadow 0.4s, color 0.4s;
 }
 .anillo { min-width: 0; }
+/* el dibujo del cargo queda quieto en el centro mientras el anillo gira */
+.anillo-marco { position: relative; display: block; width: 58px; height: 58px; }
+.anillo-icono {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 1.35rem; opacity: 0.45; filter: grayscale(1); transition: opacity 0.4s, filter 0.4s;
+}
+.anillo.encendido .anillo-icono { opacity: 1; filter: none; }
+.anillo-pareja { font-size: 0.7rem; font-weight: bold; color: #fff; }
+.anillo-pareja:empty { display: none; }
 .anillo-nombre { font-weight: bold; font-size: 0.74rem; }
 .anillo-estado { font-size: 0.72rem; opacity: 0.85; }
 .anillo.encendido { color: #fff; }
@@ -610,7 +619,7 @@ dialog#visor::backdrop { background: rgba(10, 6, 25, 0.85); }
   padding: 0;
   border: none;
   background: none;
-  height: 196px;
+  height: 212px;
   perspective: 900px;
   cursor: pointer;
   border-radius: 16px;
@@ -660,19 +669,22 @@ dialog#visor::backdrop { background: rgba(10, 6, 25, 0.85); }
   font-size: 0.8rem;
   line-height: 1.25;
 }
-.carta-nucleo { font-weight: bold; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; }
-.nucleo-dorado .carta-nucleo { background: #ffe9a3; color: #5a4200; }
-.nucleo-violeta .carta-nucleo { background: #e3d6ff; color: #3d2580; }
-.carta-forma { font-size: 1.7rem; line-height: 1.1; color: var(--lila); }
-.nucleo-dorado .carta-forma { color: var(--dorado-oscuro); }
-.carta-nombre { font-size: 1rem; }
-.carta-cargo { font-weight: bold; color: #4b3d80; margin-bottom: 2px; }
-.carta-detalle { color: var(--tinta-suave); }
+/* franja del núcleo arriba de la carta */
+.carta-nucleo {
+  align-self: stretch; margin: -8px -8px 2px; padding: 4px 6px;
+  border-radius: 12px 12px 0 0; font-weight: bold; font-size: 0.74rem;
+}
+.nucleo-dorado .carta-nucleo { background: #ffe08a; color: #5a4200; }
+.nucleo-violeta .carta-nucleo { background: #d9c9ff; color: #3d2580; }
+/* el dibujo del cargo es lo principal de la carta */
+.carta-icono-cargo { font-size: 3rem; line-height: 1.15; margin-top: 2px; }
+.carta-cargo { font-size: 1.02rem; font-weight: 900; color: #3a2d73; line-height: 1.15; }
+.carta-nombre { font-size: 0.78rem; margin-top: auto; color: var(--tinta); }
+.carta-detalle { font-size: 0.68rem; color: var(--tinta-suave); line-height: 1.2; }
 .carta-sigma.emparejada { cursor: default; }
 .carta-sigma.emparejada .carta-frente { border-color: var(--dorado); box-shadow: 0 0 16px rgba(246, 201, 69, 0.7); }
 .carta-sigma.emparejada .carta-frente::after {
   content: "✓ Pareja equilibrada";
-  margin-top: auto;
   font-weight: bold;
   font-size: 0.7rem;
   color: #2e7d4f;
